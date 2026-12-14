@@ -11,7 +11,7 @@ function time(v){return v?String(v).replace('T',' ').slice(0,19):'-'}
 function size(v){const n=Number(v||0);if(n<1024)return `${n} B`;if(n<1048576)return `${(n/1024).toFixed(1)} KB`;return `${(n/1048576).toFixed(1)} MB`}
 function ext(file){const name=String(file.original_name||'').toLowerCase();const i=name.lastIndexOf('.');return i<0?'':name.slice(i+1)}
 function isImage(file){return String(file.content_type||'').startsWith('image/')||['png','jpg','jpeg','gif','webp','bmp'].includes(ext(file))}
-function isVideo(file){return String(file.content_type||'').startsWith('video/')||['mp4','mov','avi','mkv','webm'].includes(ext(file))}
+function isVideo(file){return String(file.content_type||'').startsWith('video/')||['mp4','mov','avi','mkv','webm','wmv'].includes(ext(file))}
 function isPdf(file){return ext(file)==='pdf'}
 
 async function loadSharedFaq(){
@@ -65,7 +65,7 @@ onMounted(open)
           <div class="files">
             <article v-for="file in faq.attachments" :key="file.id">
               <img v-if="isImage(file)" :src="file.file_url" :alt="file.original_name"/>
-              <video v-else-if="isVideo(file)" :src="file.file_url" controls preload="metadata"></video>
+              <div v-else-if="ext(file)==='wmv'" class="wmv-note">WMV 视频，请下载后使用本地播放器观看。</div><video v-else-if="isVideo(file)" :src="file.file_url" controls preload="metadata"></video>
               <iframe v-else-if="isPdf(file)" :src="file.file_url"></iframe>
               <a :href="file.file_url" target="_blank" rel="noopener"><span>{{file.original_name}}</span><small>{{size(file.file_size)}}</small></a>
             </article>
