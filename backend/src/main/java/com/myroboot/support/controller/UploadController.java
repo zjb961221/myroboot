@@ -35,9 +35,9 @@ public class UploadController {
             "pdf", "txt", "log", "csv", "json",
             "doc", "docx", "xls", "xlsx", "ppt", "pptx",
             "zip", "rar", "7z",
-            "mp4", "mov", "avi", "mkv", "webm"
+            "mp4", "mov", "avi", "mkv", "webm", "wmv"
     );
-    private static final Set<String> VIDEO_EXTENSIONS = Set.of("mp4", "mov", "avi", "mkv", "webm");
+    private static final Set<String> VIDEO_EXTENSIONS = Set.of("mp4", "mov", "avi", "mkv", "webm", "wmv");
 
     private final AuthService authService;
     private final JdbcTemplate jdbcTemplate;
@@ -97,7 +97,7 @@ public class UploadController {
         return Map.of(
                 "url", "/api/uploads/" + filename,
                 "name", original,
-                "contentType", file.getContentType() == null ? "application/octet-stream" : file.getContentType(),
+                "contentType", "wmv".equals(ext) ? "video/x-ms-wmv" : (file.getContentType() == null ? "application/octet-stream" : file.getContentType()),
                 "size", file.getSize(),
                 "video", VIDEO_EXTENSIONS.contains(ext)
         );
@@ -117,7 +117,7 @@ public class UploadController {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "当前账号无权查看该附件");
         }
         Resource resource = new UrlResource(file.toUri());
-        String contentType = Files.probeContentType(file);
+        String contentType = "wmv".equals(extension(filename)) ? "video/x-ms-wmv" : Files.probeContentType(file);
         return ResponseEntity.ok()
                 .header(HttpHeaders.CACHE_CONTROL, "private, no-store")
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline")
