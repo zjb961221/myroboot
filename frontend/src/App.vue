@@ -47,7 +47,7 @@ async function loadUsers() { users.value = await request(`${apiBase}/admin/users
 function statusText(v) { return { pending: '待处理', processing: '处理中', resolved: '已解决', cancelled: '已撤销' }[v] || v }
 function formatTime(v) { return v ? String(v).replace('T', ' ').slice(0, 19) : '-' }
 function fileSize(v) { const n = Number(v || 0); if (n < 1024) return `${n} B`; if (n < 1048576) return `${(n / 1024).toFixed(1)} KB`; return `${(n / 1048576).toFixed(1)} MB` }
-function isVideo(f) { return String(f.contentType || f.content_type || '').startsWith('video/') || /\.(mp4|mov|avi|mkv|webm)$/i.test(f.name || f.original_name || '') }
+function isVideo(f) { return String(f.contentType || f.content_type || '').startsWith('video/') || /\.(mp4|mov|avi|mkv|webm|wmv)$/i.test(f.name || f.original_name || '') }
 function isImage(f) { return String(f.contentType || f.content_type || '').startsWith('image/') || /\.(png|jpg|jpeg|gif|webp|bmp)$/i.test(f.name || f.original_name || '') }
 function activeShare(item) { if (Number(item.revoked) === 1 || item.revoked === true) return false; const d = new Date(String(item.expires_time || '').replace(' ', 'T')); return !Number.isNaN(d.getTime()) && d.getTime() > Date.now() }
 
@@ -263,11 +263,11 @@ onMounted(async () => {
           <label>搜索关键词<input v-model="faqForm.keywords" placeholder="多个关键词可用空格分隔" /></label>
 
           <div class="kb-attachment-box">
-            <div class="kb-attachment-head"><div><strong>附件</strong><small>图片、Excel、Word、PPT、PDF、日志、压缩包、视频统一从这里上传。普通文件≤30MB，视频≤200MB，最多20个。</small></div><label class="file-button">{{faqUploading?'上传中...':'选择附件'}}<input type="file" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.pdf,.txt,.log,.csv,.json,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rar,.7z,.mp4,.mov,.avi,.mkv,.webm" @change="uploadFaqAttachments" /></label></div>
+            <div class="kb-attachment-head"><div><strong>附件</strong><small>图片、Excel、Word、PPT、PDF、日志、压缩包、视频统一从这里上传。普通文件≤30MB，视频≤200MB，最多20个。</small></div><label class="file-button">{{faqUploading?'上传中...':'选择附件'}}<input type="file" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.pdf,.txt,.log,.csv,.json,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rar,.7z,.mp4,.mov,.avi,.mkv,.webm,.wmv" @change="uploadFaqAttachments" /></label></div>
             <div v-if="faqForm.attachments.length" class="kb-files">
               <div v-for="(file,index) in faqForm.attachments" :key="file.url" class="kb-file">
                 <img v-if="isImage(file)" :src="file.url" />
-                <video v-else-if="isVideo(file)" :src="file.url" controls preload="metadata"></video>
+                <div v-else-if="/\.wmv$/i.test(file.name || file.original_name || '')" class="wmv-note">WMV 视频，请下载后使用本地播放器观看。</div><video v-else-if="isVideo(file)" :src="file.url" controls preload="metadata"></video>
                 <div><strong>{{file.name}}</strong><small>{{fileSize(file.size)}}</small></div>
                 <button class="danger small-btn" @click="removeFaqAttachment(index)">移除</button>
               </div>
